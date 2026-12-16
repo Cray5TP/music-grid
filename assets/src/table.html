@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="i18n.js"></script>
+<style>
+.frame{width:1280px;height:720px;padding:44px 56px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px}
+h2{font:800 32px/1.1 Inter;letter-spacing:-.03em}
+.tag{font:600 12px 'JetBrains Mono';color:#0b0c0e;background:var(--fable);padding:5px 9px;border-radius:6px}
+table{width:100%;border-collapse:collapse;font:500 16px 'JetBrains Mono'}
+th{font:600 13px Inter;color:var(--text-secondary);text-align:right;padding:0 14px 10px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 14px;text-align:right;border-bottom:1px solid var(--line)}
+td:first-child{font-family:Inter;font-weight:500}
+.bad{color:var(--sonnet);font-weight:700}
+.dim{color:var(--text-secondary)}
+</style></head><body><div class="frame">
+<div class="head"><h2 data-ko="곡별 결과 (14곡 전부)">Every song, every number</h2><span class="tag">MEASURED · SYNTHETIC</span></div>
+<table id="t"></table>
+</div><script>
+const ko=location.hash==="#ko";
+const th=ko?["곡","실제 BPM","측정 BPM","박 F","마디 첫 박 F","코드 정확도"]:["song","true BPM","est. BPM","beat F","downbeat F","chord acc."];
+let h="<tr>"+th.map(x=>`<th>${x}</th>`).join("")+"</tr>";
+for(const c of D.cases){
+  const name=(c.progression==="triads"?"C-G-Am-F":"C-E7-Am-G7-C7-F")+" · "+(c.drums?(ko?"드럼":"drums"):(ko?"드럼 없음":"no drums"));
+  const bad=c.bpm_err_pct>1?"bad":"";
+  h+=`<tr><td>${name}</td><td class="dim">${c.bpm_true}</td><td class="${bad}">${c.bpm_est.toFixed(1)}</td><td class="${c.beat_f<.9?"bad":""}">${c.beat_f.toFixed(3)}</td><td class="${c.downbeat_f<.9?"bad":""}">${c.downbeat_f.toFixed(3)}</td><td>${(c.chord_acc*100).toFixed(1)}%</td></tr>`;
+}
+document.getElementById("t").innerHTML=h;
+</script></body></html>

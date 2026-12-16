@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="i18n.js"></script>
+<style>
+.frame{width:1280px;height:640px;padding:64px 72px;display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:center}
+h1{font:800 50px/1.06 Inter;letter-spacing:-.035em;margin:22px 0 20px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--haiku),var(--opus));-webkit-background-clip:text;color:transparent}
+p.sub{font:400 21px/1.45 Inter;color:var(--text-secondary);max-width:560px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.stat{padding:36px 36px 30px;position:relative}
+.stat .big{font:700 92px/1 'JetBrains Mono';letter-spacing:-.04em;margin:14px 0 10px}
+.stat .lbl{font:500 18px/1.4 Inter;color:var(--text-primary)}
+.stat .note{font:400 14px/1.5 Inter;color:var(--text-secondary);margin-top:14px}
+.bars{margin-top:26px;display:grid;gap:12px}
+.bar{height:14px;border-radius:4px}
+.row{display:flex;justify-content:space-between;font:500 13px 'JetBrains Mono';color:var(--text-secondary);margin-bottom:5px}
+.row b{color:var(--text-primary);font-weight:500}
+.badge{position:absolute;top:22px;right:22px;font:600 12px 'JetBrains Mono';color:#0b0c0e;background:var(--haiku);padding:5px 9px;border-radius:6px}
+</style></head><body><div class="frame">
+<div>
+  <div class="eyebrow">music-grid</div>
+  <h1><span data-ko="오디오 파일 하나에서<br>박, 마디, 코드가<br><em>한 표</em>로.">One audio file in.<br>Beats, bars and chords<br>out as <em>one table</em>.</span></h1>
+  <p class="sub" data-ko="Beat This!와 Chordino를 합쳐서 영상 편집에 바로 쓰는 TSV/JSON을 만들어요. CPU만 써요. 정답을 아는 합성곡으로 정확도를 쟀어요.">Beat This! and Chordino merged into a TSV/JSON you can cut video to. CPU only. Scored on synthetic songs with known answers.</p>
+  <div class="chips">
+    <span class="chip"><span class="dot" style="background:var(--haiku)"></span>beats</span>
+    <span class="chip"><span class="dot" style="background:var(--opus)"></span>downbeats <small>bars</small></span>
+    <span class="chip"><span class="dot" style="background:var(--sonnet)"></span>BPM</span>
+    <span class="chip"><span class="dot" style="background:var(--fable)"></span>chords</span>
+  </div>
+</div>
+<div class="card stat">
+  <span class="badge">MEASURED</span>
+  <div class="eyebrow"><span id="e1"></span></div>
+  <div class="big" id="big"></div>
+  <div class="lbl" data-ko="박 F-measure (±70 ms), 합성곡 평균">beat F-measure (±70 ms), mean over songs</div>
+  <div class="bars">
+    <div><div class="row"><span data-ko="코드 정확도">chord accuracy</span><b id="r1"></b></div><div class="bar" id="b1" style="background:var(--fable)"></div></div>
+    <div><div class="row"><span data-ko="BPM 오차 1% 이내">BPM within 1%</span><b id="r2"></b></div><div class="bar" id="b2" style="background:var(--haiku)"></div></div>
+  </div>
+  <div class="note" id="note"></div>
+</div>
+</div><script>
+const ko=location.hash==="#ko";
+document.getElementById("e1").textContent=ko?`합성곡 ${D.n}곡 · 오디오 ${D.audio_sec}초`:`${D.n} synthetic songs · ${D.audio_sec} s of audio`;
+document.getElementById("big").textContent=D.beat_f.toFixed(2);
+document.getElementById("r1").textContent=D.chord_acc+"%";document.getElementById("b1").style.width=D.chord_acc+"%";
+const p=D.bpm_ok/D.n*100;
+document.getElementById("r2").textContent=`${D.bpm_ok} / ${D.n}`;document.getElementById("b2").style.width=p+"%";
+document.getElementById("note").textContent=ko?`CPU에서 ${D.speed}배 실시간. 재현: python analysis/evaluate.py`:`${D.speed}x real time on CPU. Reproduce: python analysis/evaluate.py`;
+</script></body></html>

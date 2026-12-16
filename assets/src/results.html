@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="i18n.js"></script>
+<style>
+.frame{width:1280px;height:720px;padding:48px 56px;display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:auto 1fr;gap:24px 28px}
+.head{grid-column:1/3;display:flex;justify-content:space-between;align-items:flex-end}
+h2{font:800 34px/1.1 Inter;letter-spacing:-.03em}
+.tag{font:600 12px 'JetBrains Mono';color:#0b0c0e;background:var(--fable);padding:5px 9px;border-radius:6px}
+.card{padding:26px 28px;position:relative}
+.cap{font:500 15px/1.4 Inter;color:var(--text-secondary);margin-bottom:14px}
+.plot{position:relative;height:410px;margin-left:34px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gl{position:absolute;left:0;right:0;border-top:1px dashed var(--grid)}
+.gl span{position:absolute;left:-34px;top:-8px;font:400 11px 'JetBrains Mono';color:var(--text-tertiary)}
+.grp{position:absolute;bottom:0;height:100%;display:flex;align-items:flex-end;gap:6px;transform:translateX(-50%)}
+.b{width:34px;border-radius:4px 4px 0 0;position:relative}
+.b i{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:500 12px 'JetBrains Mono';font-style:normal;color:var(--text-primary)}
+.x{position:absolute;bottom:-26px;transform:translateX(-50%);font:500 13px 'JetBrains Mono';color:var(--text-secondary)}
+.leg{display:flex;gap:18px;margin-top:40px;font:500 13px Inter;color:var(--text-secondary)}
+.leg .dot{margin-right:7px}
+.kv{display:grid;gap:14px}
+.k{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px}
+.k span{font:500 15px/1.35 Inter;color:var(--text-secondary);max-width:210px}
+.k b{font:700 34px 'JetBrains Mono';letter-spacing:-.03em}
+.warn{margin-top:16px;font:400 14px/1.5 Inter;color:var(--text-secondary);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.warn b{color:var(--sonnet);font-weight:600}
+</style></head><body><div class="frame">
+<div class="head"><h2 data-ko="합성곡 정답 대비 정확도">Accuracy against synthetic songs with known answers</h2><span class="tag">MEASURED · SYNTHETIC</span></div>
+<div class="card"><div class="cap" data-ko="C-G-Am-F 곡의 박 F-measure (±70 ms), 템포별">Beat F-measure (±70 ms) on the C-G-Am-F songs, by tempo</div>
+  <div class="plot" id="plot"></div>
+  <div class="leg"><span><span class="dot" style="background:var(--sonnet)"></span><span data-ko="드럼 있음">with drums</span></span><span><span class="dot" style="background:var(--opus)"></span><span data-ko="드럼 없음 (코드만 박마다 침)">no drums (chord struck each beat)</span></span></div>
+</div>
+<div class="card"><div class="kv" id="kv"></div><div class="warn" id="warn"></div></div>
+</div><script>
+const ko=location.hash==="#ko", pl=document.getElementById("plot");
+for(const v of [0,.5,1]){pl.insertAdjacentHTML("beforeend",`<div class="gl" style="bottom:${v*100}%"><span>${v.toFixed(1)}</span></div>`)}
+const tri=D.cases.filter(c=>c.progression==="triads"), bpms=[...new Set(tri.map(c=>c.bpm_true))];
+bpms.forEach((bpm,i)=>{
+  const bar=(d,col)=>{const c=tri.find(c=>c.bpm_true===bpm&&c.drums===d);return `<div class="b" style="height:${c.beat_f*100}%;background:var(${col})"><i>${c.beat_f.toFixed(2)}</i></div>`};
+  const l=(i+.5)/bpms.length*100;
+  pl.insertAdjacentHTML("beforeend",`<div class="grp" style="left:${l}%">${bar(true,"--sonnet")}${bar(false,"--opus")}</div><div class="x" style="left:${l}%">${bpm} BPM</div>`);
+});
+const m=(k,f)=>{const v=D.cases.filter(f).map(c=>c[k]);return v.reduce((a,b)=>a+b,0)/v.length};
+const rows=[[ko?"박 F-measure (전체 평균)":"beat F-measure, all songs",D.beat_f.toFixed(2)],
+ [ko?"마디 첫 박 F-measure":"downbeat F-measure",D.downbeat_f.toFixed(2)],
+ [ko?"코드 정확도 (시간 가중)":"chord accuracy (time-weighted)",D.chord_acc+"%"],
+ [ko?`BPM 오차 ${D.bpm_ok_max_err}% 이하`:`BPM error ≤ ${D.bpm_ok_max_err}%`,`${D.bpm_ok} / ${D.n}`]];
+document.getElementById("kv").innerHTML=rows.map(r=>`<div class="k"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+const bad=D.cases.find(c=>c.bpm_err_pct>1);
+document.getElementById("warn").innerHTML=ko?
+ `<b>한계:</b> ${bad.bpm_true} BPM 곡을 드럼 없이 돌리면 ${Math.round(bad.bpm_est)} BPM(반속)으로 읽었어요 (박 F ${bad.beat_f}). <code>--octave double</code>을 주면 ${bad.fix_double.bpm} BPM, 박 F ${bad.fix_double.beat_f}가 돼요.`:
+ `<b>Limit:</b> the ${bad.bpm_true} BPM song without drums was read at ${Math.round(bad.bpm_est)} BPM (half speed, beat F ${bad.beat_f}). With <code>--octave double</code> it gives ${bad.fix_double.bpm} BPM, beat F ${bad.fix_double.beat_f}.`;
+</script></body></html>

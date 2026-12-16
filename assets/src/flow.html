@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="i18n.js"></script>
+<style>
+.frame{width:960px;height:540px;padding:34px 40px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top h3{font:700 22px Inter;letter-spacing:-.02em}
+.stage{position:relative;margin-top:26px;height:330px;padding:0}
+.lane{position:absolute;left:96px;right:0;border-top:1px dashed var(--grid)}
+.lbl{position:absolute;left:0;font:500 14px 'JetBrains Mono';color:var(--text-secondary)}
+.wave{position:absolute;left:96px;right:0;top:0;height:90px;display:flex;align-items:center;gap:2px}
+.wave i{flex:1;background:#3a3a3a;border-radius:2px}
+.tick{position:absolute;width:2px;background:var(--haiku);top:100px;height:34px;opacity:0}
+.tick.d{background:var(--opus);height:56px;top:100px;width:3px}
+.num{position:absolute;top:164px;font:700 15px 'JetBrains Mono';color:var(--opus);opacity:0;transform:translateX(-50%)}
+.chord{position:absolute;top:218px;height:64px;border-radius:12px;background:var(--surface-2);border:1px solid var(--fable);color:var(--fable);font:700 26px 'JetBrains Mono';display:flex;align-items:center;justify-content:center;opacity:0}
+.head{position:absolute;top:-6px;bottom:30px;width:2px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.6)}
+.foot{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font:500 18px 'JetBrains Mono';color:var(--text-primary);opacity:0}
+.foot b{color:var(--haiku)}
+</style></head><body><div class="frame">
+<div class="top"><h3 data-ko="오디오 한 파일 → 박·마디·코드">One audio file → beats, bars, chords</h3><span class="chip" style="font-size:13px">music-grid</span></div>
+<div class="stage" id="st"><span class="lbl" style="top:30px" data-ko="소리">audio</span><span class="lbl" style="top:108px" data-ko="박">beats</span><span class="lbl" style="top:164px" data-ko="마디">bars</span><span class="lbl" style="top:240px" data-ko="코드">chords</span>
+<div class="wave" id="wave"></div><div class="head" id="head" style="left:96px"></div>
+<div class="foot" id="foot"><b>110 BPM</b> · <span data-ko="4박자">4 beats per bar</span> · C G Am F</div></div>
+</div>
+<script>
+const ko=location.hash==="#ko";
+// layout matches a real run: 110 BPM, one chord per bar, 8 bars (python -m music_grid.synth 110 demo.wav)
+const L=96, R=880, N=32, st=document.getElementById("st"), W=R-L;
+const x=i=>L+i/N*W, names=["C","G","Am","F","C","G","Am","F"], ev=[];
+const wave=document.getElementById("wave");
+for(let i=0;i<64;i++){const h=18+60*Math.abs(Math.sin(i*1.7)*Math.cos(i*.31))*(i%8==0?1:.7);wave.insertAdjacentHTML("beforeend",`<i style="height:${h}px"></i>`)}
+for(let i=0;i<N;i++){const e=document.createElement("div");e.className="tick"+(i%4==0?" d":"");e.style.left=x(i)+"px";st.appendChild(e);ev.push([x(i),e]);
+  if(i%4==0){const n=document.createElement("div");n.className="num";n.textContent=i/4+1;n.style.left=x(i)+"px";st.appendChild(n);ev.push([x(i),n])}}
+names.forEach((c,k)=>{const e=document.createElement("div");e.className="chord";e.textContent=c;e.style.left=x(k*4)+4+"px";e.style.width=W/8-8+"px";st.appendChild(e);ev.push([x(k*4)+W/8-8,e])});
+function render(t){
+  const p=Math.max(0,Math.min(1,(t-0.8)/6.6)), px=L+p*W;
+  document.getElementById("head").style.left=px+"px";document.getElementById("head").style.opacity=t<0.8||p>=1?0:1;
+  for(const [ex,e] of ev){e.style.opacity=px>=ex&&t>=0.8?1:0}
+  document.getElementById("foot").style.opacity=t>7.6?Math.min(1,(t-7.6)*2):0;
+}
+render(0);
+</script></body></html>

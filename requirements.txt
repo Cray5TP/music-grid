@@ -1,0 +1,4 @@
+numpy
+soundfile
+# Beat This! (code + weights: MIT). Not on PyPI; installs torch.
+beat_this @ https://github.com/CPJKU/beat_this/archive/main.zip
