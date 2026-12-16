@@ -21,7 +21,7 @@ RED, GREEN, AMBER = (255, 123, 114), (126, 231, 135), (240, 190, 90)
 W, M, PW = 1600, 20, 770
 MONO = ["consola.ttf", "DejaVuSansMono.ttf", "LiberationMono-Regular.ttf", "Menlo.ttc"]
 SANS = ["segoeui.ttf", "arial.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf", "Helvetica.ttc"]
-HANGUL = ["malgun.ttf", "NotoSansCJK-Regular.ttc", "NanumGothic.ttf", "AppleSDGothicNeo.ttc"]
+HANGUL = ["C:/Windows/Fonts/NotoSansKR-VF.ttf", "malgun.ttf", "NotoSansCJK-Regular.ttc", "NanumGothic.ttf", "AppleSDGothicNeo.ttc"]
 
 TEXT = {
     "en": ("Before", "After",
@@ -40,7 +40,10 @@ TEXT = {
 def font(size, names):
     for n in names:
         try:
-            return ImageFont.truetype(n, size)
+            f = ImageFont.truetype(n, size)
+            if "NotoSansKR" in n:
+                f.set_variation_by_name("Medium" if size >= 24 else "Regular")  # 가변 글꼴 기본은 Thin
+            return f
         except OSError:
             pass
     return ImageFont.load_default()
